@@ -28,6 +28,18 @@ struct MatchDetailView: View {
                 }
             }
 
+            if let ab = fixture.absences, !(ab.home.players.isEmpty && ab.away.players.isEmpty) {
+                Section {
+                    AbsencesTeamView(team: fixture.home, info: ab.home)
+                    AbsencesTeamView(team: fixture.away, info: ab.away)
+                        .id("absences")
+                } header: {
+                    Text("Bajas y dudas")
+                } footer: {
+                    Text("Según Fantasy Premier League. El ataque baja según los goles esperados (xG) que generan los que no juegan; ya está incluido en las probabilidades.")
+                }
+            }
+
             let likely = Markets.mostLikely(fixture)
             if !likely.isEmpty {
                 Section {
@@ -322,6 +334,52 @@ struct SuggestedBetCard: View {
                 Text("Esta temporada, la apuesta sugerida acertó **\(st.hits) de \(st.matches)** partidos (\(st.accuracy.pct)).")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+struct AbsencesTeamView: View {
+    let team: String
+    let info: Absences.Team
+
+    private var impact: Int { Int(((1 - info.multiplier) * 100).rounded()) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                TeamBadge(team: team, size: 22)
+                Text(team).font(.subheadline.weight(.semibold))
+                Spacer()
+                if impact > 0 {
+                    Text("ataque −\(impact)%")
+                        .font(.caption.weight(.bold).monospacedDigit())
+                        .foregroundStyle(impact >= 10 ? .red : .orange)
+                        .padding(.horizontal, 7).padding(.vertical, 2)
+                        .background((impact >= 10 ? Color.red : .orange).opacity(0.12), in: Capsule())
+                } else {
+                    Text(info.players.isEmpty ? "sin bajas" : "sin impacto en ataque")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            ForEach(info.players.prefix(5)) { p in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(p.position).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).frame(width: 30, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(p.name).font(.subheadline)
+                        if !p.news.isEmpty {
+                            Text(p.news).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                    }
+                    Spacer()
+                    Text(p.status == "duda" ? "duda · \(p.chance)%" : p.status)
+                        .font(.caption)
+                        .foregroundStyle(p.status == "duda" ? .orange : .red)
+                }
+            }
+            if info.players.count > 5 {
+                Text("y \(info.players.count - 5) más").font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)

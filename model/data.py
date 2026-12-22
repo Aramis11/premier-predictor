@@ -166,6 +166,39 @@ def load_teams() -> dict[str, dict]:
             for t in boot["teams"]}
 
 
+POSITIONS = {1: "POR", 2: "DEF", 3: "MED", 4: "DEL"}
+
+
+def load_availability() -> dict:
+    """Bajas y dudas de la próxima jornada según Fantasy PL.
+    {"round": n, "teams": {equipo: {"teamXg": x, "players": [...]}}}"""
+    try:
+        boot = requests.get(f"{FPL}/bootstrap-static/", timeout=30).json()
+    except Exception:
+        return {"round": None, "teams": {}}
+    nxt = next((e["id"] for e in boot["events"] if e.get("is_next")), None)
+    names = {t["id"]: FPL_NAMES.get(t["name"], t["name"]) for t in boot["teams"]}
+    teams: dict[str, dict] = {}
+    for p in boot["elements"]:
+        team = names[p["team"]]
+        t = teams.setdefault(team, {"teamXg": 0.0, "players": []})
+        xg = float(p.get("expected_goals") or 0)
+        t["teamXg"] += xg
+        chance = p.get("chance_of_playing_next_round")
+        # 'u' = ya no está en el equipo (cedido/vendido): su ausencia ya la conoce el modelo
+        if p["status"] in ("i", "s", "d") and (chance is None or chance < 100):
+            t["players"].append({
+                "name": p["web_name"], "position": POSITIONS.get(p["element_type"], ""),
+                "status": {"i": "lesionado", "s": "sancionado", "d": "duda"}[p["status"]],
+                "chance": 0 if chance is None else chance, "xg": round(xg, 2),
+                "minutes": p.get("minutes", 0), "news": p.get("news", ""),
+            })
+    for t in teams.values():
+        t["teamXg"] = round(t["teamXg"], 2)
+        t["players"].sort(key=lambda x: (-x["xg"], -x["minutes"]))
+    return {"round": nxt, "teams": teams}
+
+
 def load_rounds() -> dict[tuple[str, str], int]:
     """(local, visitante) -> jornada, para todos los partidos de la temporada actual (FPL)."""
     try:

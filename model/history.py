@@ -50,8 +50,9 @@ def _entry(m: Match, p: dict, market: dict | None, source: str, round_: int | No
     }
 
 
-def record_upcoming(log: dict, fixtures: list[Match], dc: DixonColes, now_utc: datetime,
+def record_upcoming(log: dict, fixtures: list[Match], predict, now_utc: datetime,
                     markets: dict | None = None) -> int:
+    """predict(fixture) -> predicción (la misma que ve la app, con ajuste por bajas incluido)."""
     """Guarda/actualiza la predicción de los partidos que empiezan en los próximos días."""
     n = 0
     for f in fixtures:
@@ -62,7 +63,7 @@ def record_upcoming(log: dict, fixtures: list[Match], dc: DixonColes, now_utc: d
         if old and old.get("result"):
             continue
         market = (markets or {}).get((f.home, f.away)) or implied_probs(f.odds)
-        e = _entry(f, dc.predict(f.home, f.away), market, "live", f.round)
+        e = _entry(f, predict(f), market, "live", f.round)
         if old and not e["market"]:
             e["market"] = old.get("market")  # conserva cuotas registradas antes
         log["entries"][mid] = e
@@ -70,12 +71,14 @@ def record_upcoming(log: dict, fixtures: list[Match], dc: DixonColes, now_utc: d
     return n
 
 
-def backfill(log: dict, results: list[Match], season: str, rounds: dict, xi: float, xg_weight: float) -> int:
+def backfill(log: dict, results: list[Match], season: str, rounds: dict, xi: float, xg_weight: float,
+             draw_boost: float = 0.0, version: int = 1) -> int:
     """Rellena la temporada actual con predicciones walk-forward (solo datos previos a cada semana).
     Quedan marcadas como source='backfill' para distinguirlas de las registradas en vivo."""
     # migración: entradas reconstruidas con un formato viejo (sin mercados) se regeneran
+    # Solo se regeneran las reconstruidas; las guardadas en vivo antes del partido nunca se tocan.
     for mid in [k for k, e in log["entries"].items()
-                if e["source"] == "backfill" and "suggested" not in e["prediction"]]:
+                if e["source"] == "backfill" and e.get("modelVersion") != version]:
         del log["entries"][mid]
     played = [m for m in results if m.season == season]
     missing = [m for m in played if match_id(season, m.home, m.away) not in log["entries"]]
@@ -83,10 +86,11 @@ def backfill(log: dict, results: list[Match], season: str, rounds: dict, xi: flo
     while i < len(missing):
         as_of = missing[i].date.replace(hour=0, minute=0)
         batch = [m for m in missing[i:] if m.date < as_of + timedelta(days=7)]
-        dc = DixonColes(xi=xi, xg_weight=xg_weight).fit(results, as_of)
+        dc = DixonColes(xi=xi, xg_weight=xg_weight, draw_boost=draw_boost).fit(results, as_of)
         for m in batch:
-            log["entries"][match_id(season, m.home, m.away)] = _entry(
-                m, dc.predict(m.home, m.away), None, "backfill", rounds.get((m.home, m.away)))
+            e = _entry(m, dc.predict(m.home, m.away), None, "backfill", rounds.get((m.home, m.away)))
+            e["modelVersion"] = version
+            log["entries"][match_id(season, m.home, m.away)] = e
             n += 1
         i += len(batch)
     return n

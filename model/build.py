@@ -9,12 +9,28 @@ from pathlib import Path
 
 import history
 import odds as odds_mod
-from data import current_season_code, load_fixtures, load_results, load_rounds, load_teams, season_codes
+from data import (current_season_code, load_availability, load_fixtures, load_results, load_rounds, load_teams,
+                  season_codes)
 from models import DixonColes, Elo, implied_probs
 
 OUT = Path(__file__).parent / "output" / "predictions.json"
-XI = 0.0019
-XG_WEIGHT = 0.5  # 50 % goles reales + 50 % xG (mejor resultado en backtest 2026/27)
+# Ajustados con tune.py (walk-forward 2023/24–2026/27, 1.300 partidos)
+XI = 0.0026          # decaimiento temporal: un partido de hace ~9 meses pesa la mitad
+DRAW_BOOST = 0.10    # +10 % a los empates: el modelo los subestimaba en 3 de 4 temporadas
+XG_WEIGHT = 0.5      # 50 % goles reales + 50 % xG (mejor resultado en backtest 2026/27)
+MODEL_VERSION = 2    # al cambiar, el historial reconstruido se regenera con el modelo nuevo
+ABSENCE_WEIGHT = 0.5 # fracción del xG de los ausentes que se descuenta (el sustituto cubre el resto)
+ABSENCE_FLOOR = 0.75 # como mucho, el ataque baja un 25 %
+
+
+def absence_effect(team: str, availability: dict) -> dict:
+    """Bajas de un equipo y cuánto reducen su ataque (multiplicador)."""
+    t = availability["teams"].get(team)
+    if not t or not t["players"] or t["teamXg"] <= 0:
+        return {"multiplier": 1.0, "xgShareMissing": 0.0, "players": (t or {}).get("players", [])}
+    missing = sum(p["xg"] * (1 - p["chance"] / 100) for p in t["players"]) / t["teamXg"]
+    mult = max(ABSENCE_FLOOR, 1 - ABSENCE_WEIGHT * missing)
+    return {"multiplier": round(mult, 3), "xgShareMissing": round(missing, 3), "players": t["players"]}
 
 
 def standings(matches) -> list[dict]:
@@ -69,17 +85,30 @@ def main():
     known = {m.home for m in season_matches} | {m.away for m in season_matches}
     odds_map, odds_info = odds_mod.collect(known)
     markets = {k: odds_mod.implied_from_summary(v) for k, v in odds_map.items()}
+    availability = load_availability()
 
     elo = Elo().fit(results)
-    dc = DixonColes(xi=XI, xg_weight=XG_WEIGHT).fit(results, now)
+    dc = DixonColes(xi=XI, xg_weight=XG_WEIGHT, draw_boost=DRAW_BOOST).fit(results, now)
 
     # --- historial: cerrar resultados, rellenar temporada si falta y registrar próxima jornada
     log = history.load()
     settled = history.settle(log, results, rounds)
-    filled = history.backfill(log, results, cur, rounds, XI, XG_WEIGHT)
+    filled = history.backfill(log, results, cur, rounds, XI, XG_WEIGHT, DRAW_BOOST, MODEL_VERSION)
     if filled:
         history.settle(log, results, rounds)
-    recorded = history.record_upcoming(log, fixtures, dc, now_utc, markets)
+    def absences_for(f):
+        """Las bajas de Fantasy PL solo valen para la próxima jornada."""
+        if f.round is None or f.round != availability["round"]:
+            return None
+        return {"home": absence_effect(f.home, availability), "away": absence_effect(f.away, availability)}
+
+    def predict(f):
+        a = absences_for(f)
+        if not a:
+            return dc.predict(f.home, f.away)
+        return dc.predict(f.home, f.away, a["home"]["multiplier"], a["away"]["multiplier"])
+
+    recorded = history.record_upcoming(log, fixtures, predict, now_utc, markets)
     history.save(log)
 
     upcoming = []
@@ -89,7 +118,8 @@ def main():
             "round": f.round,
             "kickoff": f.date.strftime("%Y-%m-%dT%H:%M:%SZ"),  # UTC
             "home": f.home, "away": f.away,
-            "prediction": dc.predict(f.home, f.away),
+            "prediction": predict(f),
+            "absences": absences_for(f),
             "market": markets.get((f.home, f.away)) or implied_probs(f.odds),
             "odds": odds_map.get((f.home, f.away)),
             "elo": {"home": round(elo.get(f.home)), "away": round(elo.get(f.away)),
@@ -116,7 +146,8 @@ def main():
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "league": "Premier League",
         "season": f"20{cur[:2]}/{cur[2:]}",
-        "model": {"name": "Dixon-Coles + xG", "xi": XI, "xgWeight": XG_WEIGHT,
+        "model": {"name": "Dixon-Coles + xG", "xi": XI, "xgWeight": XG_WEIGHT, "drawBoost": DRAW_BOOST,
+                  "version": MODEL_VERSION,
                   "matchesUsed": dc.n_matches, "matchesWithXg": dc.n_xg,
                   "firstSeason": f"20{season_codes(5, cur)[0][:2]}/{season_codes(5, cur)[0][2:]}",
                   "halfLifeDays": round(math.log(2) / XI),

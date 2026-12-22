@@ -87,6 +87,26 @@ struct SuggestedBet: Codable, Hashable {
     let legP: [String: Double]
 }
 
+/// Bajas y dudas de la próxima jornada (Fantasy PL) y su efecto en el ataque.
+struct Absences: Codable, Hashable {
+    struct Player: Codable, Hashable, Identifiable {
+        var id: String { name }
+        let name: String
+        let position: String
+        let status: String     // lesionado / sancionado / duda
+        let chance: Int        // % de jugar
+        let xg: Double
+        let news: String
+    }
+    struct Team: Codable, Hashable {
+        let multiplier: Double
+        let xgShareMissing: Double
+        let players: [Player]
+    }
+    let home: Team
+    let away: Team
+}
+
 struct EloInfo: Codable, Hashable {
     let home: Int
     let away: Int
@@ -102,6 +122,7 @@ struct Fixture: Codable, Identifiable, Hashable {
     let prediction: Prediction
     let market: Probs?
     let odds: [String: OddsSummary]?
+    let absences: Absences?
     let elo: EloInfo
 
     enum Outcome: String, CaseIterable { case home, draw, away }

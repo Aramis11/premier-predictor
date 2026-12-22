@@ -74,6 +74,7 @@ def _tau(x, y, lam, mu, rho):
 class DixonColes:
     xi: float = 0.0019            # decaimiento temporal por día (vida media ≈ 1 año)
     xg_weight: float = 0.0        # 0 = goles reales; >0 mezcla con xG cuando existe
+    draw_boost: float = 0.0       # infla la diagonal (empates); corrige la subestimación típica de Poisson
     teams: list[str] = field(default_factory=list)
     attack: dict[str, float] = field(default_factory=dict)
     defence: dict[str, float] = field(default_factory=dict)
@@ -149,19 +150,24 @@ class DixonColes:
                 "winVsAverage": round(float(np.tril(mat, -1).sum()), 3),
                 "drawVsAverage": round(float(np.trace(mat)), 3)}
 
-    def score_matrix(self, home: str, away: str) -> np.ndarray:
-        return self._matrix(*self.expected_goals(home, away))
+    def score_matrix(self, home: str, away: str, home_mult: float = 1.0, away_mult: float = 1.0) -> np.ndarray:
+        lam, mu = self.expected_goals(home, away)
+        return self._matrix(lam * home_mult, mu * away_mult)
 
     def _matrix(self, lam: float, mu: float) -> np.ndarray:
         g = np.arange(MAX_GOALS + 1)
         mat = np.outer(poisson.pmf(g, lam), poisson.pmf(g, mu))
         x, y = np.meshgrid(g, g, indexing="ij")
         mat *= _tau(x, y, np.full_like(mat, lam), np.full_like(mat, mu), self.rho)
+        if self.draw_boost:
+            np.fill_diagonal(mat, np.diag(mat) * (1 + self.draw_boost))
         return mat / mat.sum()
 
-    def predict(self, home: str, away: str) -> dict:
-        mat = self.score_matrix(home, away)
+    def predict(self, home: str, away: str, home_mult: float = 1.0, away_mult: float = 1.0) -> dict:
+        """home_mult/away_mult: multiplicadores del ataque (p. ej. por bajas)."""
+        mat = self.score_matrix(home, away, home_mult, away_mult)
         lam, mu = self.expected_goals(home, away)
+        lam, mu = lam * home_mult, mu * away_mult
         flat = [(mat[i, j], i, j) for i in range(7) for j in range(7)]
         flat.sort(reverse=True)
         mk = markets_from_matrix(mat)
