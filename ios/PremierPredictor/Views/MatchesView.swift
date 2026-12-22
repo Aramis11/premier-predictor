@@ -71,6 +71,8 @@ struct MatchesView: View {
             .refreshable { await store.refresh() }
             .sheet(isPresented: $showSettings) { SettingsView() }
             .onAppear {
+                // `-openSettings YES` abre Ajustes (útil para pruebas)
+                if UserDefaults.standard.bool(forKey: "openSettings") { showSettings = true }
                 // `-openFirstFixture YES` abre el primer partido (útil para pruebas)
                 if UserDefaults.standard.bool(forKey: "openFirstFixture"), path.isEmpty,
                    let first = store.data?.upcoming.first {

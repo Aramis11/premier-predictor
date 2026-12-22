@@ -28,18 +28,6 @@ struct MatchDetailView: View {
                 }
             }
 
-            if let ab = fixture.absences, !(ab.home.players.isEmpty && ab.away.players.isEmpty) {
-                Section {
-                    AbsencesTeamView(team: fixture.home, info: ab.home)
-                    AbsencesTeamView(team: fixture.away, info: ab.away)
-                        .id("absences")
-                } header: {
-                    Text("Bajas y dudas")
-                } footer: {
-                    Text("Según Fantasy Premier League. El ataque baja según los goles esperados (xG) que generan los que no juegan; ya está incluido en las probabilidades.")
-                }
-            }
-
             let likely = Markets.mostLikely(fixture)
             if !likely.isEmpty {
                 Section {
@@ -121,13 +109,21 @@ struct MatchDetailView: View {
                     contextRow("Defensa (recibe/partido)", ra.goalsAgainst.formatted(.number.precision(.fractionLength(2))),
                                rb.goalsAgainst.formatted(.number.precision(.fractionLength(2))))
                 }
+                if let ab = fixture.absences, !(ab.home.players.isEmpty && ab.away.players.isEmpty) {
+                    AbsencesTeamView(team: fixture.home, info: ab.home)
+                    AbsencesTeamView(team: fixture.away, info: ab.away)
+                        .id("absences")
+                }
             }
 
         }
         .onAppear {
             // `-detailScrollTo value|compare` desplaza a esa sección (útil para pruebas)
             if let target = UserDefaults.standard.string(forKey: "detailScrollTo") {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo(target, anchor: .center) }
+                // dos intentos: la lista carga sus filas de forma perezosa
+                for delay in [0.5, 1.5] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { proxy.scrollTo(target, anchor: .center) }
+                }
             }
         }
         }
@@ -350,7 +346,7 @@ struct AbsencesTeamView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 TeamBadge(team: team, size: 22)
-                Text(team).font(.subheadline.weight(.semibold))
+                Text("Bajas \(team)").font(.subheadline.weight(.semibold))
                 Spacer()
                 if impact > 0 {
                     Text("ataque −\(impact)%")
@@ -363,23 +359,18 @@ struct AbsencesTeamView: View {
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }
-            ForEach(info.players.prefix(5)) { p in
+            ForEach(info.players.prefix(3)) { p in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(p.position).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).frame(width: 30, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(p.name).font(.subheadline)
-                        if !p.news.isEmpty {
-                            Text(p.news).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
-                        }
-                    }
+                    Text(p.name).font(.subheadline)
                     Spacer()
                     Text(p.status == "duda" ? "duda · \(p.chance)%" : p.status)
                         .font(.caption)
                         .foregroundStyle(p.status == "duda" ? .orange : .red)
                 }
             }
-            if info.players.count > 5 {
-                Text("y \(info.players.count - 5) más").font(.caption).foregroundStyle(.secondary)
+            if info.players.count > 3 {
+                Text("y \(info.players.count - 3) más").font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(.vertical, 4)
