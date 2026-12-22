@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+model/data/
+.DS_Store
+xcuserdata/
+.odds_api_key
+model/output/
