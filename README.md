@@ -1,8 +1,6 @@
 # ET Score — Premier Predictor
 
-
 App personal de pronósticos de la Premier League, **ET by Edwin Tunjano**.
-App personal de análisis y predicción de la Premier League.
 
 ```
 model/   Python: descarga datos, entrena Elo + Dixon-Coles, genera output/predictions.json
