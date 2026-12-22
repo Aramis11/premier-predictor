@@ -32,10 +32,22 @@ Fuentes:
 - **Escudos**: CDN de la Premier League (vía la API de Fantasy PL); la app los guarda en caché.
 - **API pública de Fantasy Premier League**: calendario completo con horas en UTC.
 
+## Publicación automática
+
+`.github/workflows/update.yml` corre **cada hora** en GitHub Actions: ejecuta `build.py`, guarda el historial
+y la caché de cuotas en el repo, y publica el resultado en GitHub Pages:
+
+https://aramis11.github.io/premier-predictor/predictions.json
+
+- Las cuotas de The Odds API se piden como mucho cada 6 h (`ODDS_API_CACHE_H`) para no pasar de 500 créditos/mes.
+- La clave está en el secreto del repositorio `ODDS_API_KEY` (Settings → Secrets → Actions).
+- Para lanzarlo a mano: pestaña **Actions → Actualizar predicciones → Run workflow**.
+
 ## App iOS
 
 1. Abre `ios/PremierPredictor.xcodeproj` en Xcode 26 y ejecuta en el simulador.
-2. La app trae un `predictions.json` incluido. Para datos frescos:
+2. La app descarga los datos de GitHub Pages al abrirse (y al volver a ella, como mucho cada 30 min).
+   Trae además un `predictions.json` incluido por si no hay conexión. Para desarrollo local:
    ```bash
    cd model && .venv/bin/python build.py && cd output && python3 -m http.server 8000
    ```

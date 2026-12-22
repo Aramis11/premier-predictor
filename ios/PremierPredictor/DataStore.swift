@@ -40,9 +40,9 @@ final class DataStore {
         if data == nil { errorMessage = "No hay datos. Genera predictions.json con el modelo." }
     }
 
-    /// Actualiza al abrir la app o al volver a ella, si los datos tienen más de `maxAge`.
+    /// Al abrir la app siempre descarga; después, como mucho cada `maxAge` (al volver a primer plano).
     func refreshIfStale(maxAge: TimeInterval = 30 * 60) async {
-        if let d = data, Date().timeIntervalSince(lastFetch ?? d.generatedAt) < maxAge { return }
+        if let last = lastFetch, Date().timeIntervalSince(last) < maxAge { return }
         await refresh()
     }
 
