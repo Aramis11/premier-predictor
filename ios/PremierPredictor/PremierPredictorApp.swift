@@ -3,11 +3,24 @@ import SwiftUI
 @main
 struct PremierPredictorApp: App {
     @State private var store = DataStore()
+    @State private var showSplash = true
 
     var body: some Scene {
         WindowGroup {
-            RootView()
-                .environment(store)
+            ZStack {
+                RootView()
+                if showSplash {
+                    SplashView()
+                        .transition(.opacity)
+                        .zIndex(1)
+                }
+            }
+            .environment(store)
+            .task {
+                // la app carga detrás (datos locales + descarga); el splash se muestra un momento
+                try? await Task.sleep(for: .seconds(1.6))
+                withAnimation(.easeInOut(duration: 0.4)) { showSplash = false }
+            }
         }
     }
 }

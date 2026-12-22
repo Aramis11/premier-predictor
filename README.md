@@ -1,5 +1,7 @@
-# Premier Predictor
+# ET Score — Premier Predictor
 
+
+App personal de pronósticos de la Premier League, **ET by Edwin Tunjano**.
 App personal de análisis y predicción de la Premier League.
 
 ```
