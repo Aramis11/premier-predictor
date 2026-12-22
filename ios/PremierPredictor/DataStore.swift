@@ -6,7 +6,7 @@ import Observation
 @Observable
 final class DataStore {
     /// Publicado cada hora por GitHub Actions (ver .github/workflows/update.yml).
-    static let defaultURL = "https://GITHUB_USER.github.io/premier-predictor/predictions.json"
+    static let defaultURL = "https://aramis11.github.io/premier-predictor/predictions.json"
     private static let legacyLocalURL = "http://localhost:8000/predictions.json"
 
     private(set) var data: PredictionsFile?
