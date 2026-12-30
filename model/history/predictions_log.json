@@ -68,7 +68,7 @@
    "away": "Brentford",
    "home": "Arsenal",
    "kickoff": "2027-01-05T19:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.148,
@@ -389,11 +389,11 @@
    "away": "Ipswich",
    "home": "Arsenal",
    "kickoff": "2027-01-02T15:00:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.0727887179062092,
-    "draw": 0.1303077825700766,
-    "home": 0.7969034995237142
+    "away": 0.07317875357851747,
+    "draw": 0.1307382862273388,
+    "home": 0.7960829601941437
    },
    "prediction": {
     "away": 0.0478,
@@ -1291,11 +1291,11 @@
    "away": "Aston Villa",
    "home": "Bournemouth",
    "kickoff": "2027-01-02T17:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.3147114982732743,
-    "draw": 0.25828287323700383,
-    "home": 0.4270056284897218
+    "away": 0.3135291054044309,
+    "draw": 0.2586701921664463,
+    "home": 0.42780070242912277
    },
    "prediction": {
     "away": 0.3095,
@@ -2068,11 +2068,11 @@
    "away": "Crystal Palace",
    "home": "Brentford",
    "kickoff": "2027-01-02T15:00:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.19694400192507497,
-    "draw": 0.22476121862743964,
-    "home": 0.5782947794474853
+    "away": 0.1958809295618266,
+    "draw": 0.22460261133823073,
+    "home": 0.5795164590999426
    },
    "prediction": {
     "away": 0.1665,
@@ -2713,7 +2713,7 @@
    "away": "Bournemouth",
    "home": "Brighton",
    "kickoff": "2027-01-05T19:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.229,
@@ -3096,11 +3096,11 @@
    "away": "Man United",
    "home": "Brighton",
    "kickoff": "2027-01-02T12:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.2110656227243316,
-    "draw": 0.22655808485744025,
-    "home": 0.5623762924182281
+    "away": 0.21081105591500768,
+    "draw": 0.2252884416826648,
+    "home": 0.5639005024023276
    },
    "prediction": {
     "away": 0.206,
@@ -3751,11 +3751,11 @@
    "away": "Newcastle",
    "home": "Chelsea",
    "kickoff": "2027-01-03T14:00:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.24471226110763655,
-    "draw": 0.24048764850928261,
-    "home": 0.5148000903830809
+    "away": 0.24472742182948132,
+    "draw": 0.2404405942446269,
+    "home": 0.5148319839258918
    },
    "prediction": {
     "away": 0.3237,
@@ -4646,7 +4646,7 @@
    "away": "Chelsea",
    "home": "Crystal Palace",
    "kickoff": "2027-01-06T19:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.4169,
@@ -5159,7 +5159,7 @@
    "away": "Aston Villa",
    "home": "Everton",
    "kickoff": "2027-01-05T19:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.3905,
@@ -6378,7 +6378,7 @@
    "away": "Tottenham",
    "home": "Fulham",
    "kickoff": "2027-01-06T19:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.3274,
@@ -7343,7 +7343,7 @@
    "away": "Coventry",
    "home": "Ipswich",
    "kickoff": "2027-01-06T19:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.3273,
@@ -7924,11 +7924,11 @@
    "away": "Everton",
    "home": "Leeds",
    "kickoff": "2027-01-01T20:00:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.22557907617156425,
-    "draw": 0.2704211462108697,
-    "home": 0.503999777617566
+    "away": 0.20798206086922696,
+    "draw": 0.2616342246988236,
+    "home": 0.5303837144319494
    },
    "prediction": {
     "away": 0.2162,
@@ -8117,7 +8117,7 @@
    "away": "Man City",
    "home": "Leeds",
    "kickoff": "2027-01-06T20:15:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.4403,
@@ -8500,11 +8500,11 @@
    "away": "Coventry",
    "home": "Liverpool",
    "kickoff": "2027-01-02T15:00:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.1005298866652218,
-    "draw": 0.14525313753241378,
-    "home": 0.7542169758023644
+    "away": 0.1008351875303862,
+    "draw": 0.1456996300221262,
+    "home": 0.7534651824474875
    },
    "prediction": {
     "away": 0.082,
@@ -9613,11 +9613,11 @@
    "away": "Tottenham",
    "home": "Man City",
    "kickoff": "2027-01-03T16:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.1995457964984654,
-    "draw": 0.21529457887282655,
-    "home": 0.5851596246287082
+    "away": 0.2071916021554372,
+    "draw": 0.2229051555743328,
+    "home": 0.56990324227023
    },
    "prediction": {
     "away": 0.1289,
@@ -11232,11 +11232,11 @@
    "away": "Fulham",
    "home": "Nott'm Forest",
    "kickoff": "2027-01-02T15:00:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.23508557877488748,
-    "draw": 0.27065102792133416,
-    "home": 0.4942633933037783
+    "away": 0.23438936665867433,
+    "draw": 0.27109114592418593,
+    "home": 0.49451948741713975
    },
    "prediction": {
     "away": 0.2131,
@@ -11293,7 +11293,7 @@
    "away": "Hull",
    "home": "Nott'm Forest",
    "kickoff": "2027-01-05T19:30:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.2749,
@@ -11870,11 +11870,11 @@
    "away": "Hull",
    "home": "Sunderland",
    "kickoff": "2027-01-02T15:00:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": {
-    "away": 0.2568838292283051,
-    "draw": 0.28794701227037406,
-    "home": 0.4551691585013208
+    "away": 0.24836309767612455,
+    "draw": 0.2849026578886034,
+    "home": 0.46673424443527195
    },
    "prediction": {
     "away": 0.3045,
@@ -11995,7 +11995,7 @@
    "away": "Liverpool",
    "home": "Sunderland",
    "kickoff": "2027-01-05T20:15:00Z",
-   "loggedAt": "2026-12-29T23:34:53Z",
+   "loggedAt": "2026-12-30T06:18:10Z",
    "market": null,
    "prediction": {
     "away": 0.451,
